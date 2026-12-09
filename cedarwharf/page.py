@@ -545,23 +545,46 @@ def services() -> rx.Component:
                 "What we build",
                 "Most of the work is houses. Some of it is a tenant space or a shop office. If it needs a permit and a crew, ask.",
             ),
-            rx.el.p("Scroll sideways for the full list.", class_name="scroll-hint"),
+            rx.el.p("Use the arrows to move through the list.", class_name="scroll-hint"),
             class_name="wrap services-intro",
         ),
         rx.el.div(
-            *[
-                rx.el.article(
-                    rx.el.span(f"{index:02d}", class_name="service-num"),
-                    rx.el.h3(item["title"]),
-                    rx.el.p(item["body"]),
-                    class_name="service-card",
-                )
-                for index, item in enumerate(SERVICES, start=1)
-            ],
-            class_name="service-scroller",
+            rx.el.button(
+                _chevron(True),
+                type="button",
+                id="service-prev",
+                class_name="service-arrow",
+                aria_label="Previous service",
+            ),
+            rx.el.div(
+                rx.el.div(
+                    *[
+                        rx.el.article(
+                            rx.el.span(f"{index:02d}", class_name="service-num"),
+                            rx.el.h3(item["title"]),
+                            rx.el.p(item["body"]),
+                            class_name="service-card",
+                        )
+                        for index, item in enumerate(SERVICES, start=1)
+                    ],
+                    id="service-track",
+                    class_name="service-track",
+                ),
+                id="service-viewport",
+                class_name="service-viewport",
+            ),
+            rx.el.button(
+                _chevron(False),
+                type="button",
+                id="service-next",
+                class_name="service-arrow",
+                aria_label="Next service",
+            ),
+            id="service-stage",
+            class_name="service-stage wrap",
             role="region",
+            aria_roledescription="carousel",
             aria_label="Services",
-            tab_index=0,
         ),
         id="services",
         class_name="services",

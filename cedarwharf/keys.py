@@ -63,11 +63,63 @@ useEffect(() => {
     }
     wasLightbox = open;
   };
+  let serviceIndex = 0;
+  const renderServices = () => {
+    const stage = document.getElementById("service-stage");
+    const track = document.getElementById("service-track");
+    const prev = document.getElementById("service-prev");
+    const next = document.getElementById("service-next");
+    if (!stage || !track || !prev || !next) return;
+    const visible = Math.max(1, parseInt(getComputedStyle(stage).getPropertyValue("--visible"), 10) || 1);
+    const cardNodes = track.querySelectorAll(".service-card");
+    const max = Math.max(0, cardNodes.length - visible);
+    if (serviceIndex > max) serviceIndex = max;
+    if (serviceIndex < 0) serviceIndex = 0;
+    track.style.setProperty("--service", String(serviceIndex));
+    prev.disabled = serviceIndex <= 0;
+    next.disabled = serviceIndex >= max;
+    cardNodes.forEach((card, i) => {
+      card.setAttribute("aria-hidden", i >= serviceIndex && i < serviceIndex + visible ? "false" : "true");
+    });
+  };
+  const stepServices = (dir) => {
+    const stage = document.getElementById("service-stage");
+    const track = document.getElementById("service-track");
+    if (!stage || !track) return;
+    const visible = Math.max(1, parseInt(getComputedStyle(stage).getPropertyValue("--visible"), 10) || 1);
+    const total = track.querySelectorAll(".service-card").length;
+    const max = Math.max(0, total - visible);
+    serviceIndex = Math.max(0, Math.min(max, serviceIndex + dir));
+    renderServices();
+  };
+  const bindServices = () => {
+    const stage = document.getElementById("service-stage");
+    const prev = document.getElementById("service-prev");
+    const next = document.getElementById("service-next");
+    const viewport = document.getElementById("service-viewport");
+    if (!stage || !prev || !next || !viewport || stage.dataset.serviceBound) {
+      renderServices();
+      return;
+    }
+    stage.dataset.serviceBound = "1";
+    prev.addEventListener("click", () => stepServices(-1));
+    next.addEventListener("click", () => stepServices(1));
+    stage.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      stepServices(event.key === "ArrowLeft" ? -1 : 1);
+    });
+    viewport.addEventListener("wheel", (event) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) event.preventDefault();
+    }, {passive: false});
+    renderServices();
+  };
   const arm = () => {
     bindSwipe("gallery-stage", "gallery-prev", "gallery-next");
     bindSwipe("lightbox-stage", "lightbox-prev", "lightbox-next");
     syncDrawer();
     syncLightbox();
+    bindServices();
   };
   const fab = document.getElementById("quote-fab");
   const quote = document.getElementById("quote");
@@ -98,6 +150,7 @@ useEffect(() => {
   };
   onScroll();
   window.addEventListener("scroll", onScroll, {passive: true});
+  window.addEventListener("resize", renderServices);
   arm();
   const onKey = (event) => {
     const lightboxClose = document.getElementById("lightbox-close");
@@ -134,6 +187,7 @@ useEffect(() => {
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", syncFab);
+    window.removeEventListener("resize", renderServices);
     observer.disconnect();
     if (io) io.disconnect();
     window.__cedarwharfGallery = false;

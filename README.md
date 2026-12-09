@@ -2,7 +2,7 @@
 
 One-page Reflex demo for a Seattle general contractor. The business name, phone, email, projects, and reviews are placeholders. The quote form stays on the page: submitting it shows a confirmation and does not email or store anything.
 
-Warm, minimal layout on a terracotta, cream, and espresso palette. The gallery sits directly under a short hero. About follows, then a sideways row of service cards, then a centered quote card. A fixed job-site photo stays in place while the page scrolls. The menu is a slide-out panel on every screen size.
+Warm, minimal layout on a terracotta, cream, and espresso palette. The gallery sits directly under a short hero. About follows, then service cards moved with arrow buttons, then a centered quote card. A fixed job-site photo stays in place while the page scrolls. The menu is a slide-out panel on every screen size.
 
 ## Local setup
 
